@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Weather App</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    body{
+
+      height:100vh;
+
+      display:flex;
+
+      justify-content:center;
+
+      align-items:center;
+
+      background:linear-gradient(to right, darkblue, black);
+
+      color:white;
+
+      transition:1s;
+
+    }
+
+    .container{
+
+      width:380px;
+
+      background:rgba(255,255,255,0.1);
+
+      padding:30px;
+
+      border-radius:20px;
+
+      text-align:center;
+
+      backdrop-filter:blur(10px);
+
+      box-shadow:0 0 20px rgba(0,0,0,0.5);
+
+    }
+
+    h1{
+
+      color:aqua;
+
+      margin-bottom:20px;
+
+      font-size:40px;
+
+    }
+
+    .search-box{
+
+      display:flex;
+
+      gap:10px;
+
+      margin-bottom:25px;
+
+    }
+
+    input{
+
+      flex:1;
+
+      padding:12px;
+
+      border:none;
+
+      border-radius:10px;
+
+      outline:none;
+
+      font-size:16px;
+
+    }
+
+    button{
+
+      padding:12px 18px;
+
+      border:none;
+
+      border-radius:10px;
+
+      background:aqua;
+
+      color:black;
+
+      font-weight:bold;
+
+      cursor:pointer;
+
+      transition:0.3s;
+
+    }
+
+    button:hover{
+
+      background:white;
+
+      transform:scale(1.05);
+
+    }
+
+    #weatherIcon{
+
+      width:120px;
+
+      margin-top:10px;
+
+    }
+
+    .temp{
+
+      font-size:55px;
+
+      font-weight:bold;
+
+    }
+
+    .city{
+
+      font-size:30px;
+
+      margin-top:5px;
+
+    }
+
+    #date{
+
+      margin-top:10px;
+
+      color:lightgray;
+
+    }
+
+    .details{
+
+      display:flex;
+
+      justify-content:space-between;
+
+      margin-top:30px;
+
+      gap:15px;
+
+    }
+
+    .details div{
+
+      flex:1;
+
+      background:rgba(255,255,255,0.1);
+
+      padding:15px;
+
+      border-radius:12px;
+
+    }
+
+    .details h3{
+
+      color:aqua;
+
+      font-size:22px;
+
+    }
+
+    .details p{
+
+      margin-top:5px;
+
+      color:lightgray;
+
+    }
+
+    @media(max-width:500px){
+
+      .container{
+
+        width:90%;
+
+      }
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>Weather App</h1>
+
+    <!-- Search -->
+
+    <div class="search-box">
+
+      <input type="text"
+      placeholder="Enter city name"
+      id="cityInput">
+
+      <button onclick="getWeather()">
+
+        Search
+
+      </button>
+
+    </div>
+
+    <!-- Weather Info -->
+
+    <img src=""
+    id="weatherIcon">
+
+    <div class="temp"
+    id="temp">
+
+      --°C
+
+    </div>
+
+    <div class="city"
+    id="city">
+
+      Search a city
+
+    </div>
+
+    <p id="date"></p>
+
+    <!-- Details -->
+
+    <div class="details">
+
+      <div>
+
+        <h3 id="humidity">
+
+          --%
+
+        </h3>
+
+        <p>Humidity</p>
+
+      </div>
+
+      <div>
+
+        <h3 id="wind">
+
+          -- km/h
+
+        </h3>
+
+        <p>Wind Speed</p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    // PASTE YOUR REAL API KEY HERE
+
+    const apiKey = "5b6b4ba9354884e0a22dbf885b00f7cb";
+
+    async function getWeather(){
+
+      const city =
+      document.getElementById("cityInput").value;
+
+      // If empty
+
+      if(city == ""){
+
+        alert("Please enter a city name");
+
+        return;
+
+      }
+
+      const apiUrl =
+      `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      try{
+
+        document.getElementById("temp").innerHTML =
+        "Loading...";
+
+        const response =
+        await fetch(apiUrl);
+
+        // Invalid city
+
+        if(response.status == 404){
+
+          alert("City not found");
+
+          document.getElementById("temp").innerHTML =
+          "--°C";
+
+          return;
+
+        }
+
+        // Invalid API key
+
+        if(response.status == 401){
+
+          alert("Invalid or inactive API key");
+
+          document.getElementById("temp").innerHTML =
+          "--°C";
+
+          return;
+
+        }
+
+        const data =
+        await response.json();
+
+        // Temperature
+
+        document.getElementById("temp").innerHTML =
+        Math.round(data.main.temp) + "°C";
+
+        // City
+
+        document.getElementById("city").innerHTML =
+        data.name;
+
+        // Humidity
+
+        document.getElementById("humidity").innerHTML =
+        data.main.humidity + "%";
+
+        // Wind Speed
+
+        document.getElementById("wind").innerHTML =
+        data.wind.speed + " km/h";
+
+        // Date
+
+        const today = new Date();
+
+        document.getElementById("date").innerHTML =
+        today.toDateString();
+
+        // Weather Icon
+
+        document.getElementById("weatherIcon").src =
+
+        "https://openweathermap.org/img/wn/" +
+
+        data.weather[0].icon +
+
+        "@2x.png";
+
+        // Dynamic Background
+
+        if(data.weather[0].main == "Clouds"){
+
+          document.body.style.background =
+          "linear-gradient(to right, gray, black)";
+
+        }
+
+        else if(data.weather[0].main == "Rain"){
+
+          document.body.style.background =
+          "linear-gradient(to right, darkblue, black)";
+
+        }
+
+        else if(data.weather[0].main == "Clear"){
+
+          document.body.style.background =
+          "linear-gradient(to right, orange, darkred)";
+
+        }
+
+        else{
+
+          document.body.style.background =
+          "linear-gradient(to right, purple, black)";
+
+        }
+
+      }
+
+      catch(error){
+
+        alert("Something went wrong");
+
+        document.getElementById("temp").innerHTML =
+        "--°C";
+
+      }
+
+    }
+
+    // Enter Key Search
+
+    document.getElementById("cityInput")
+
+    .addEventListener("keypress", function(event){
+
+      if(event.key === "Enter"){
+
+        getWeather();
+
+      }
+
+    });
+
+  </script>
+
+</body>
+
+</html>
